@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ligne du Temps Interactive - 5e Primaire</title>
+    <style>
+        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; display: flex; flex-direction: column; align-items: center; background-color: #f0f4f8; }
+        h2 { color: #333; }
+        #container { width: 90%; max-width: 1000px; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .btn-group { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; flex-wrap: wrap;}
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; border: none; border-radius: 5px; transition: all 0.3s; font-weight: bold;}
+        #btn-present { background-color: #e2e8f0; color: #2d3748; }
+        #btn-pc { background-color: #fed7d7; color: #c53030; }
+        #btn-imp { background-color: #feebc8; color: #c05621; }
+        #btn-pqp { background-color: #e9d8fd; color: #6b46c1; }
+        
+        button:hover { transform: translateY(-2px); box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        button.active { box-shadow: inset 0 3px 5px rgba(0,0,0,0.125); }
+        #btn-present.active { background-color: #cbd5e0; }
+        #btn-pc.active { background-color: #feb2b2; }
+        #btn-imp.active { background-color: #fbd38d; }
+        #btn-pqp.active { background-color: #d6bcfa; }
+
+        #explication-box { margin-top: 20px; padding: 15px; background-color: #ebf8ff; border-left: 5px solid #4299e1; border-radius: 5px; min-height: 60px; display: flex; align-items: center; font-size: 18px;}
+        .highlight-text { font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h2>La Ligne du Temps des Conjugaisons (5e)</h2>
+
+    <div id="container">
+        <div class="btn-group">
+            <button id="btn-pqp" onclick="activate('pqp')">1. Plus-que-parfait (Le passé du passé)</button>
+            <button id="btn-imp" onclick="activate('imp')">2. Imparfait (Le décor)</button>
+            <button id="btn-pc" onclick="activate('pc')">3. Passé Composé (L'action finie)</button>
+             <button id="btn-present" onclick="activate('present')">4. PRÉSENT (Maintenant)</button>
+        </div>
+
+        <svg width="100%" height="300" viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+                <polygon points="0 0, 10 3.5, 0 7" fill="#555" />
+                </marker>
+            </defs>
+
+            <line x1="50" y1="150" x2="950" y2="150" stroke="#555" stroke-width="4" marker-end="url(#arrowhead)" />
+            <text x="960" y="155" font-size="14" fill="#555">FUTUR</text>
+
+            <g id="marker-present" opacity="0.5" style="transition: opacity 0.5s;">
+                <line x1="800" y1="100" x2="800" y2="200" stroke="#2b6cb0" stroke-width="4" stroke-dasharray="5,5"/>
+                <circle cx="800" cy="150" r="10" fill="#2b6cb0" />
+                <text x="790" y="230" font-size="18" font-weight="bold" fill="#2b6cb0" text-anchor="middle">MAINTENANT</text>
+            </g>
+
+            <rect x="50" y="100" width="700" height="100" fill="#eee" opacity="0.3" rx="10"/>
+            <text x="400" y="90" font-size="16" fill="#777" text-anchor="middle">LE PASSÉ</text>
+
+            <g id="block-pqp" opacity="0.1" style="transition: opacity 0.5s;">
+                <rect x="100" y="120" width="250" height="60" fill="#9f7aea" rx="8" stroke="#6b46c1" stroke-width="2"/>
+                <text x="225" y="155" font-size="16" fill="white" text-anchor="middle" font-weight="bold">Action très ancienne</text>
+                <text x="225" y="210" font-size="14" fill="#6b46c1" text-anchor="middle">C'est arrivé EN PREMIER</text>
+            </g>
+
+             <g id="block-imp" opacity="0" style="transition: opacity 0.5s;">
+                <rect x="200" y="110" width="500" height="80" fill="none" rx="8" stroke="#ed8936" stroke-width="3" stroke-dasharray="10,5"/>
+                 <text x="450" y="155" font-size="20" fill="#ed8936" text-anchor="middle" opacity="0.4">Le décor, l'habitude...</text>
+            </g>
+
+            <g id="block-pc" opacity="0.1" style="transition: opacity 0.5s;">
+                <rect x="450" y="120" width="250" height="60" fill="#f56565" rx="8" stroke="#c53030" stroke-width="2"/>
+                <text x="575" y="155" font-size="16" fill="white" text-anchor="middle" font-weight="bold">Action récente</text>
+                <text x="575" y="210" font-size="14" fill="#c53030" text-anchor="middle">C'est arrivé ENSUITE</text>
+                <path id="arrow-pqp-pc" d="M 360 150 L 440 150" stroke="#6b46c1" stroke-width="3" marker-end="url(#arrowhead)" opacity="0" style="transition: opacity 0.5s;"/>
+            </g>
+
+        </svg>
+        <div id="explication-box">
+            <span id="explication-text">Cliquez sur un temps pour voir sa place sur la ligne du temps.</span>
+        </div>
+    </div>
+
+    <script>
+        function activate(temps) {
+            // 1. On remet tous les boutons à zéro
+            document.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+            // 2. On active le bouton cliqué
+            document.getElementById('btn-' + temps).classList.add('active');
+            
+            // 3. On sélectionne tous les éléments du dessin
+            const blockPqp = document.getElementById('block-pqp');
+            const blockPc = document.getElementById('block-pc');
+            const blockImp = document.getElementById('block-imp');
+            const markerPresent = document.getElementById('marker-present');
+            const arrowPqpPc = document.getElementById('arrow-pqp-pc');
+            
+            // LA CORRECTION EST ICI : on utilise la bonne variable "explText"
+            const explText = document.getElementById('explication-text');
+
+            // 4. On cache un peu tout par défaut (opacité réduite)
+            blockPqp.style.opacity = "0.1";
+            blockPc.style.opacity = "0.1";
+            blockImp.style.opacity = "0";
+            markerPresent.style.opacity = "0.3";
+            arrowPqpPc.style.opacity = "0";
+
+            // 5. On affiche uniquement ce qu'il faut selon le bouton cliqué
+            switch(temps) {
+                case 'present':
+                    markerPresent.style.opacity = "1";
+                    explText.innerHTML = "Le <strong>Présent</strong>, c'est le moment où l'on parle. C'est notre point de repère : <span style='color:#2b6cb0'>\"Je suis en classe.\"</span>";
+                    break;
+                case 'pc':
+                    blockPc.style.opacity = "1";
+                    markerPresent.style.opacity = "0.6";
+                    explText.innerHTML = "Le <strong>Passé Composé</strong>, c'est une action terminée, souvent juste avant le présent : <span style='color:#c53030'>\"Ce matin, j'ai mangé mes tartines.\"</span>";
+                    break;
+                 case 'imp':
+                    blockImp.style.opacity = "1";
+                    blockPc.style.opacity = "0.3";
+                    explText.innerHTML = "L'<strong>Imparfait</strong>, c'est comme une photo floue en arrière-plan. C'est le décor ou une habitude : <span style='color:#c05621'>\"Il faisait froid ce matin-là...\"</span>";
+                    break;
+                case 'pqp':
+                    blockPqp.style.opacity = "1";
+                    blockPc.style.opacity = "0.6";
+                    arrowPqpPc.style.opacity = "1";
+                    explText.innerHTML = "Le <strong>Plus-que-parfait</strong>, c'est le secret ! C'est une action qui s'est passée <span style='text-decoration:underline;'>AVANT</span> une autre action du passé : <span style='color:#6b46c1'>\"Quand j'ai mangé (Passé Composé), je m'étais DÉJÀ levé (PQP).\"</span>";
+                    break;
+            }
+        }
+    </script>
+
+</body>
+</html>
